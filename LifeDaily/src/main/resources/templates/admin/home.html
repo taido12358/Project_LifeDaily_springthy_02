@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bảng Điều Khiển Thống Kê</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <style>
+    .gradient-bg {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    .card-hover {
+      transition: all 0.3s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+    .stat-number {
+      background: linear-gradient(45deg, #667eea, #764ba2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .fixed-height {
+      height: 250px !important;
+    }
+  </style>
+</head>
+<body class="bg-gray-100">
+
+<!-- Sidebar -->
+<div class="flex h-screen">
+  <div class="w-64 gradient-bg text-white">
+    <div th:replace="~{fragments/admin/taskbar :: taskbar}"></div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="flex-1 overflow-y-auto">
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b px-6 py-4">
+      <div class="flex justify-between items-center">
+        <div>
+          <h2 class="text-2xl font-bold text-gray-800">Dashboard Thống Kê</h2>
+          <p class="text-gray-600">Quản lý và theo dõi dữ liệu hệ thống</p>
+        </div>
+        <div class="flex items-center space-x-4">
+          <div class="text-right">
+            <p class="text-sm text-gray-500">Cập nhật lần cuối</p>
+            <p class="text-sm font-medium" id="lastUpdate"></p>
+          </div>
+          <button class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+            <i class="fas fa-sync-alt mr-2"></i>Làm mới
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dashboard -->
+    <main class="p-6">
+      <!-- Stats Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div class="bg-white rounded-xl shadow-lg p-6 card-hover">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-gray-500 text-sm font-medium">Tổng Người Dùng</p>
+              <p class="text-3xl font-bold stat-number" id="totalUsers">0</p>
+              <p class="text-green-500 text-sm mt-1">
+              </p>
+            </div>
+            <div class="bg-blue-100 p-3 rounded-full">
+              <i class="fas fa-users text-blue-600 text-xl"></i>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-lg p-6 card-hover">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-gray-500 text-sm font-medium">Thực Phẩm</p>
+              <p class="text-3xl font-bold stat-number" id="totalFoods">0</p>
+              <p class="text-green-500 text-sm mt-1">
+              </p>
+            </div>
+            <div class="bg-green-100 p-3 rounded-full">
+              <i class="fas fa-utensils text-green-600 text-xl"></i>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-lg p-6 card-hover">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-gray-500 text-sm font-medium">Bài Tập</p>
+              <p class="text-3xl font-bold stat-number" id="totalWorkouts">0</p>
+              <p class="text-blue-500 text-sm mt-1">
+              </p>
+            </div>
+            <div class="bg-purple-100 p-3 rounded-full">
+              <i class="fas fa-dumbbell text-purple-600 text-xl"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+        <!-- User Roles Chart -->
+        <div class="bg-white rounded-xl shadow-lg p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold text-gray-800">Phân Bố Vai Trò</h3>
+            <div class="flex space-x-2">
+              <form action="/admin/users" method="get">
+                <button type="submit" class="text-gray-400 hover:text-gray-600">
+                  <i class="fas fa-ellipsis-h"></i>
+                </button>
+              </form>
+            </div>
+          </div>
+          <canvas id="rolesChart" class="fixed-height"></canvas>
+        </div>
+
+        <!-- Calories Distribution -->
+        <div class="bg-white rounded-xl shadow-lg p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold text-gray-800">Phân Bố Calories</h3>
+            <form action="/admin/foods" method="get">
+              <button type="submit" class="text-gray-400 hover:text-gray-600">
+                <i class="fas fa-ellipsis-h"></i>
+              </button>
+            </form>
+          </div>
+          <canvas id="caloriesChart" class="fixed-height"></canvas>
+        </div>
+
+        <!-- Workout Intensity -->
+        <div class="bg-white rounded-xl shadow-lg p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold text-gray-800">Cường Độ Tập Luyện</h3>
+            <form action="/admin/workouts" method="get">
+              <button type="submit" class="text-gray-400 hover:text-gray-600">
+                <span class="text-sm text-gray-500">Calories/phút</span>
+              </button>
+            </form>
+          </div>
+          <canvas id="workoutChart" class="fixed-height"></canvas>
+        </div>
+      </div>
+
+      <!-- Data Tables -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Top Foods -->
+        <div class="bg-white rounded-xl shadow-lg">
+          <div class="p-6 border-b border-gray-200">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-semibold text-gray-800">
+                <i class="fas fa-fire text-red-500 mr-2"></i>
+                Top Thực Phẩm Nhiều Calories
+              </h3>
+              <form action="/admin/foods" method="get">
+                <button type="submit" class="text-blue-600 text-sm hover:text-blue-800">Xem tất cả</button>
+              </form>
+            </div>
+          </div>
+          <div class="p-6">
+            <div class="space-y-4" id="topFoodsList">
+              <!-- Dynamic content -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Top Workouts -->
+        <div class="bg-white rounded-xl shadow-lg">
+          <div class="p-6 border-b border-gray-200">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-semibold text-gray-800">
+                <i class="fas fa-bolt text-yellow-500 mr-2"></i>
+                Top Bài Tập Đốt Cháy Nhiều Calories
+              </h3>
+              <form action="/admin/workouts" method="get">
+                <button type="submit" class="text-blue-600 text-sm hover:text-blue-800">Xem tất cả</button>
+              </form>
+            </div>
+          </div>
+          <div class="p-6">
+            <div class="space-y-4" id="topWorkoutsList">
+              <!-- Dynamic content -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Footer -->
+<div th:replace="~{fragments/user/footer :: footer}"></div>
+
+<script th:inline="javascript">
+  // Sample data với cấu trúc mới
+  const data = {
+    users: { total: [[${countAdmin+countUser+countManager}]],
+      roles: {
+        Admin: [[${countAdmin}]],
+        User: [[${countUser}]],
+        Manager: [[${countManager}]]
+      }
+    },
+    foods: /*[[${Top10foods}]]*/,
+    workouts: /*[[${Top10workouts}]]*/,
+    categories: 156
+  };
+
+  // Update time
+  function updateTime() {
+    document.getElementById('lastUpdate').textContent = new Date().toLocaleString('vi-VN');
+  }
+  updateTime();
+  setInterval(updateTime, 30000);
+
+  // Animate numbers
+  function animateNumber(element, target, duration = 2000) {
+    let start = 0;
+    const increment = target / (duration / 16);
+    const timer = setInterval(() => {
+      start += increment;
+      if (start >= target) {
+        start = target;
+        clearInterval(timer);
+      }
+      element.textContent = Math.floor(start).toLocaleString('vi-VN');
+    }, 16);
+  }
+
+  // Initialize stats
+  function initStats() {
+    animateNumber(document.getElementById('totalUsers'), data.users.total);
+    animateNumber(document.getElementById('totalFoods'), [[${countFood}]]);
+    animateNumber(document.getElementById('totalWorkouts'), [[${countWorkout}]]);
+  }
+
+  // Create charts
+  function createRolesChart() {
+    const ctx = document.getElementById('rolesChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: Object.keys(data.users.roles),
+        datasets: [{
+          data: Object.values(data.users.roles),
+          backgroundColor: ['#667eea', '#764ba2', '#f093fb'],
+          borderWidth: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'bottom' }
+        }
+      }
+    });
+  }
+
+  function createCaloriesChart() {
+    const ctx = document.getElementById('caloriesChart').getContext('2d');
+    const ranges = { 'Thấp (0-200)': 0, 'TB (201-400)': 0, 'Cao (401+)': 0 };
+
+    data.foods.forEach(food => {
+      if (food.caloriesPer100g <= 200) ranges['Thấp (0-200)']++;
+      else if (food.caloriesPer100g <= 400) ranges['TB (201-400)']++;
+      else ranges['Cao (401+)']++;
+    });
+
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: Object.keys(ranges),
+        datasets: [{
+          data: Object.values(ranges),
+          backgroundColor: ['#10b981', '#f59e0b', '#ef4444'],
+          borderRadius: 8
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true } }
+      }
+    });
+  }
+
+  function createWorkoutChart() {
+    const ctx = document.getElementById('workoutChart').getContext('2d');
+    const intensities = { 'Thấp': 0, 'Trung bình': 0, 'Cao': 0 };
+
+    data.workouts.forEach(workout => {
+      intensities[workout.intensity]++;
+    });
+
+    new Chart(ctx, {
+      type: 'pie',
+      data: {
+        labels: Object.keys(intensities),
+        datasets: [{
+          data: Object.values(intensities),
+          backgroundColor: ['#8b5cf6', '#06b6d4', '#f97316']
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom' } }
+      }
+    });
+  }
+
+  function populateTopFoods() {
+    const container = document.getElementById('topFoodsList');
+    const sortedFoods = data.foods.sort((a, b) => b.caloriesPer100g - a.caloriesPer100g).slice(0, 5);
+
+    container.innerHTML = sortedFoods.map((food, index) => `
+                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                    <div class="flex items-center">
+                        <span class="w-6 h-6 bg-red-100 text-red-600 rounded-full flex items-center justify-center text-xs font-bold mr-3">
+                            ${index + 1}
+                        </span>
+                        <div>
+                            <p class="font-medium text-gray-800">${food.name}</p>
+                            <p class="text-sm text-gray-500">ID: ${food.id}</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <span class="font-bold text-red-600">${food.caloriesPer100g} cal</span>
+                        <p class="text-xs text-gray-500">per 100g</p>
+                    </div>
+                </div>
+            `).join('');
+  }
+
+  function populateTopWorkouts() {
+    const container = document.getElementById('topWorkoutsList');
+    const sortedWorkouts = data.workouts.sort((a, b) => b.caloriesBurnPerMin - a.caloriesBurnPerMin).slice(0, 5);
+
+    container.innerHTML = sortedWorkouts.map((workout, index) => `
+                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                    <div class="flex items-center">
+                        <span class="w-6 h-6 bg-yellow-100 text-yellow-600 rounded-full flex items-center justify-center text-xs font-bold mr-3">
+                            ${index + 1}
+                        </span>
+                        <div>
+                            <p class="font-medium text-gray-800">${workout.name}</p>
+                            <p class="text-sm text-gray-500">ID: ${workout.id} | Cường độ: ${workout.intensity}</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <span class="font-bold text-yellow-600">${workout.caloriesBurnPerMin} cal</span>
+                        <p class="text-xs text-gray-500">per min</p>
+                    </div>
+                </div>
+            `).join('');
+  }
+  // Initialize everything
+  document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(() => {
+      initStats();
+      createRolesChart();
+      createCaloriesChart();
+      createWorkoutChart();
+      populateTopFoods();
+      populateTopWorkouts();
+    }, 500);
+  });
+</script>
+</body>
+</html>

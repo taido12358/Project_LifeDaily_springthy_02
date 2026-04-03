@@ -1,0 +1,192 @@
+CREATE DATABASE LifeDaily;
+USE LifeDaily;
+
+CREATE TABLE roles (
+  role_id INT PRIMARY KEY AUTO_INCREMENT,
+  role_name VARCHAR(50) NOT NULL UNIQUE
+);
+
+CREATE TABLE users (
+    user_id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) UNIQUE NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    role_id INT NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (role_id) REFERENCES roles(role_id)
+);
+
+CREATE TABLE gender (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT,
+    isMAle BOOLEAN,
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+);
+
+CREATE TABLE login_history (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT,
+    login_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    ip_address VARCHAR(50),
+    user_agent TEXT,
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+);
+
+CREATE TABLE device_sessions (
+    session_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT,
+    device_name VARCHAR(100),
+    last_active DATETIME,
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+);
+
+CREATE TABLE wallets (
+    wallet_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT,
+    name VARCHAR(100) NOT NULL,
+    balance DECIMAL(15,2) DEFAULT 0,
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+);
+
+CREATE TABLE expense_categories (
+    category_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT,
+    name VARCHAR(100) NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+);
+
+CREATE TABLE expenses (
+    expense_id INT AUTO_INCREMENT PRIMARY KEY,
+    wallet_id INT,
+    category_id INT,
+    amount DECIMAL(10,2) NOT NULL,
+    description TEXT,
+    expense_date DATE,
+    FOREIGN KEY (wallet_id) REFERENCES wallets(wallet_id),
+    FOREIGN KEY (category_id) REFERENCES expense_categories(category_id)
+);
+
+CREATE TABLE financial_goals (
+    goal_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT,
+    name VARCHAR(100),
+    target_amount DECIMAL(15,2),
+    current_amount DECIMAL(15,2) DEFAULT 0,
+    target_date DATE,
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+);
+
+CREATE TABLE menstrual_cycles (
+    cycle_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT,
+    start_date DATE NOT NULL,
+    end_date DATE,
+    notes TEXT,
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+);
+
+CREATE TABLE water_intake (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT,
+    date DATE,
+    amount_ml INT,
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+);
+
+CREATE TABLE body_weights (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT,
+    date DATE,
+    weight_kg DECIMAL(5,2),
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+);
+
+CREATE TABLE health_goals (
+    goal_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT,
+    goal_type ENUM('weight','water','calories','steps') NOT NULL,
+    target_value DECIMAL(10,2),
+    unit VARCHAR(20),
+    target_date DATE,
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+);
+
+CREATE TABLE foods (
+    food_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100),
+    calories_per_100g INT
+);
+
+CREATE TABLE meal_categories (
+    meal_category_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(50)
+);
+
+CREATE TABLE user_meals (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT,
+    food_id INT,
+    date DATE,
+    amount_grams INT,
+    meal_category_id INT,
+    FOREIGN KEY (user_id) REFERENCES users(user_id),
+    FOREIGN KEY (food_id) REFERENCES foods(food_id),
+    FOREIGN KEY (meal_category_id) REFERENCES meal_categories(meal_category_id)
+);
+
+CREATE TABLE workouts (
+    workout_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100),
+    calories_burn_per_min INT
+);
+
+CREATE TABLE user_workouts (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT,
+    workout_id INT,
+    duration_minutes INT,
+    date DATE,
+    FOREIGN KEY (user_id) REFERENCES users(user_id),
+    FOREIGN KEY (workout_id) REFERENCES workouts(workout_id)
+);
+
+CREATE TABLE daily_calories (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT,
+    date DATE,
+    total_calories_in INT DEFAULT 0,
+    total_calories_out INT DEFAULT 0,
+    net_calories INT,
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+);
+
+CREATE TABLE notifications (
+    notification_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT,
+    message TEXT,
+    is_read BOOLEAN DEFAULT FALSE,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+);
+
+CREATE TABLE reminders (
+    reminder_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT,
+    title VARCHAR(100),
+    message TEXT,
+    reminder_time DATETIME,
+    repeat_interval ENUM('none', 'daily', 'weekly', 'monthly') DEFAULT 'none',
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+);
+
+CREATE TABLE activity_logs (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT,
+    action VARCHAR(100),
+    description TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+);

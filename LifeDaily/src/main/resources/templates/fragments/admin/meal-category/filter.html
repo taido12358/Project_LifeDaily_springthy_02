@@ -1,0 +1,17 @@
+<div class="max-w-2xl mb-4 mx-auto p-4 bg-white rounded-lg shadow">
+  <form action="/admin/meal-categories/filter" method="GET" class="flex items-center gap-2 text-sm">
+    <input
+            type="text"
+            name="FindByName"
+            placeholder="Tìm kiếm theo tên danh mục món ăn..."
+            th:value="${FindByName}"
+            class="flex-1 rounded-md border-gray-300 p-2 focus:border-indigo-500 focus:ring-indigo-500"
+    />
+    <!-- Nút tìm -->
+    <button
+            type="submit"
+            class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+      Tìm
+    </button>
+  </form>
+</div>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản Lý Tài Chính Cá Nhân</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: {
+              500: '#667eea',
+              600: '#5a67d8',
+              700: '#4c63d2'
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans">
+
+<!-- Navigation -->
+<div th:replace="~{fragments/user/NavigationMain :: nav}"></div>
+
+<div class="max-w-7xl mx-auto px-5 py-6">
+
+  <!-- Header -->
+  <header class="bg-gradient-to-br from-primary-500 to-purple-600 text-white p-8 rounded-2xl shadow-lg text-center mb-10">
+    <h1 class="text-4xl font-extrabold mb-2">💰 Quản Lý Tài Chính Cá Nhân</h1>
+    <p class="text-lg opacity-90">Theo dõi chi tiêu và đạt được mục tiêu tài chính của bạn</p>
+  </header>
+
+  <!-- Navigation -->
+  <div th:replace="~{fragments/user/Navigation :: div}"></div>
+
+  <!-- Wallets Section -->
+  <section id="wallets" class="tab-content space-y-8">
+
+    <!-- Wallet List -->
+    <div class="bg-white p-8 rounded-2xl shadow-lg">
+      <div th:if="${error != null && !error.isEmpty()}" th:text="${error}" class="mb-4 p-3 bg-red-100 text-red-700 rounded"></div>
+      <h3 class="text-2xl font-bold text-primary-600 mb-6 flex items-center gap-2">
+        <span class="text-3xl">💳</span> Danh Sách Ví
+      </h3>
+
+      <div class="flex flex-wrap mb-4">
+        <div id="walletItem" class="m-5 gap-6"
+             th:each="wallet : ${wallets}" th:object="${wallet}">
+
+          <div class="bg-gray-50 p-6 rounded-xl border-l-4 border-primary-500 shadow hover:shadow-lg transition">
+            <h4 class="text-lg font-bold mb-1" th:text="${wallet.getName()}">wallet.name</h4>
+            <div class="text-2xl font-extrabold text-green-600 mb-4" th:text="${wallet.getBalance()}">0</div>
+
+            <div class="flex gap-2">
+              <button type="button"
+                      th:id="|${wallet.getId()}deposit|"
+                      th:onclick="|toggleInputForm('deposit', ${wallet.getId})|"
+                      class="flex-1 bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg font-medium shadow-sm hover:shadow transition">
+                Nạp Tiền
+              </button>
+              <button type="button"
+                      th:id="|${wallet.getId()}edit|"
+                      th:onclick="|toggleInputForm('edit', ${wallet.getId()})|"
+                      class="flex-1 bg-primary-500 hover:bg-primary-600 text-white px-4 py-2 rounded-lg font-medium shadow-sm hover:shadow transition">
+                Sửa
+              </button>
+              <form action="/user/finance/wallet/delete" method="post" class="flex-1">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                <input type="hidden" name="walletId" th:value="${wallet.getId()}"/>
+                <button type="submit"
+                        th:id="${wallet.getId()}"
+                        class="w-full bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg font-medium shadow-sm hover:shadow transition"
+                        onclick="return confirm('Bạn có chắc chắn muốn xóa ví này?');">
+                  Xóa
+                </button>
+              </form>
+            </div>
+
+            <!-- Form ẩn cho Nạp Tiền -->
+            <div th:id="|depositForm${wallet.getId()}|" class="hidden mt-3">
+              <form action="/user/finance/wallet/deposit" method="post" class="flex gap-2">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                <input type="hidden" name="walletId" th:value="${wallet.getId()}"/>
+                <input type="number" name="amount" step="0.01" placeholder="Nhập số tiền"
+                       class="flex-1 px-3 py-2 border rounded"/>
+                <button type="submit" class="bg-green-500 text-white px-3 py-2 rounded">OK</button>
+              </form>
+            </div>
+
+            <!-- Form ẩn cho Sửa -->
+            <div th:id="|editForm${wallet.getId()}|" class="hidden mt-3">
+              <form action="/user/finance/wallet/edit" method="post" class="flex gap-2">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                <input type="hidden" name="walletId" th:value="${wallet.getId()}"/>
+                <input type="text" name="name" th:value="${wallet.getName()}" placeholder="Tên ví"
+                       class="flex-1 px-3 py-2 border rounded"/>
+                <button type="submit" class="bg-blue-500 text-white px-3 py-2 rounded">Lưu</button>
+              </form>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Add Wallet -->
+    <div class="bg-white p-8 rounded-2xl shadow-lg">
+      <h3 class="text-2xl font-bold text-primary-600 mb-6 flex items-center gap-2">
+        <span class="text-3xl">➕</span> Thêm Ví Mới
+      </h3>
+
+      <form id="walletNew" action="/user/finance/wallet/add" method="post" th:object="${walletNew}" class="space-y-6">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
+        <div>
+          <label for="walletName" class="block text-sm font-semibold text-gray-600 mb-2">Tên Ví</label>
+          <input type="text" id="walletName"
+                 th:field="*{name}"
+                 placeholder="Ví tiền mặt, Tài khoản ngân hàng..."
+                 required
+                 class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-primary-500 focus:ring focus:ring-primary-200 transition">
+        </div>
+
+        <div>
+          <label for="walletBalance" class="block text-sm font-semibold text-gray-600 mb-2">Số Dư Ban Đầu</label>
+          <input type="number" id="walletBalance"
+                 th:field="*{balance}"
+                 placeholder="0" step="0.01"
+                 required
+                 class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-primary-500 focus:ring focus:ring-primary-200 transition">
+        </div>
+
+        <button type="submit"
+                class="bg-primary-500 hover:bg-primary-600 text-white px-6 py-3 rounded-xl font-semibold shadow-md hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-300">
+          Thêm Ví
+        </button>
+      </form>
+    </div>
+  </section>
+
+</div>
+
+<script th:inline="javascript">
+  function toggleInputForm(type, walletId) {
+    const depositForm = document.getElementById(`depositForm${walletId}`);
+    const editForm = document.getElementById(`editForm${walletId}`);
+
+    // Ẩn cả hai trước
+    if (depositForm) depositForm.classList.add('hidden');
+    if (editForm) editForm.classList.add('hidden');
+
+    // Hiện form tương ứng
+    if (type === 'deposit' && depositForm) depositForm.classList.toggle('hidden');
+    if (type === 'edit' && editForm) editForm.classList.toggle('hidden');
+  }
+</script>
+
+<!-- Footer -->
+<div th:replace="~{fragments/user/footer :: footer}"></div>
+
+</body>
+</html>

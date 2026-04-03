@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Trang quản trị</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="flex">
+
+<!-- Thanh bên trái (Taskbar) -->
+<div th:replace="~{fragments/admin/taskbar :: taskbar}"></div>
+
+<!-- Nội dung chính -->
+<main class="ml-64 p-6 w-full bg-gray-100 min-h-screen">
+
+    <div th:replace="~{fragments/admin/workout/filter :: div}"></div>
+
+    <div class="p-4 bg-gray-100 rounded-lg">
+        <form action="/admin/workouts/addWorkout" method="get" class="flex justify-end">
+            <button
+                    type="submit"
+                    class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600"
+            >
+                Thêm bài tập mới
+            </button>
+        </form>
+    </div>
+
+    <div th:replace="~{fragments/admin/workout/workout-table :: div}"></div>
+
+</main>
+<!-- Footer -->
+<div th:replace="~{fragments/user/footer :: footer}"></div>
+</body>
+</html>

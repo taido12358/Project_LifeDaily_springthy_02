@@ -1,0 +1,30 @@
+<div class="max-h-[60vh] overflow-y-auto">
+    <table class="min-w-full bg-white border border-gray-300 shadow-md text-sm">
+        <thead class="bg-gray-200">
+        <tr>
+            <th class="py-2 px-4 border">#</th>
+            <th class="py-2 px-4 border">Tên danh mục món ăn</th>
+            <th class="py-2 px-4 border text-center">Hành động</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="mealCategory, iterStat : ${mealCategories}" class="hover:bg-gray-100">
+            <td class="py-2 px-4 border" th:text="${iterStat.count}">1</td>
+            <td class="py-2 px-4 border" th:text="${mealCategory.name}">Tên danh mục</td>
+            <td class="py-2 px-4 border text-center">
+                <!-- Nút chỉnh sửa -->
+                <a th:href="@{/admin/meal-categories/edit/{id}(id=${mealCategory.id})}"
+                   class="bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-1 rounded text-xs">
+                    Sửa
+                </a>
+                <!-- Nút xóa -->
+                <a th:href="@{/admin/meal-categories/delete/{id}(id=${mealCategory.id})}"
+                   class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-xs"
+                   onclick="return confirm('Bạn có chắc chắn muốn xóa danh mục này?');">
+                    Xóa
+                </a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>

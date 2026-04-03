@@ -1,0 +1,20 @@
+package com.taido.lifedaily.Model;
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
+@Entity
+@Table(name = "meal_categories")
+public class MealCategory {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "meal_category_id", nullable = false)
+    private Integer id;
+
+    @Column(name = "name", length = 50)
+    private String name;
+
+}

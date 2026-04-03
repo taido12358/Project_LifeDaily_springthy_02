@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng ký</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+
+<div class="w-full max-w-sm bg-white rounded-xl shadow-lg p-8">
+    <h2 class="text-2xl font-bold text-center text-gray-800 mb-6">Đăng ký</h2>
+
+    <div th:switch="${error}" class="mb-4 p-3 bg-red-100 text-red-700 rounded">
+        <span th:case="'passwordConfirmError'">Mật khẩu xác nhận không khớp.</span>
+        <span th:case="'usernameExistError'">Tên đăng nhập đã tồn tại.</span>
+        <span th:case="'emailExistError'">Email đã tồn tại.</span>
+        <span th:case="'passwordLengthError'">Mật khẩu phải có ít nhất 6 ký tự.</span>
+    </div>
+
+    <form th:action="@{/register}" method="post" th:object="${user}" class="space-y-5">
+        <!-- Username -->
+        <div>
+            <label for="username" class="block text-sm font-medium text-gray-700">Tên đăng nhập</label>
+            <input type="text" id="username" name="username" th:field="*{username}" required
+                   class="mt-1 w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
+        </div>
+
+        <!-- Email -->
+        <div>
+            <label for="email" class="block text-sm font-medium text-gray-700">Email</label>
+            <input type="email" id="email" name="email" th:field="*{email}" required
+                   class="mt-1 w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
+        </div>
+
+        <!-- Mật khẩu -->
+        <div>
+            <label for="password" class="block text-sm font-medium text-gray-700">Mật khẩu</label>
+            <input type="password" id="password" name="password" th:field="*{passwordHash}" required
+                   class="mt-1 w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
+        </div>
+
+        <!-- Xác nhận mật khẩu -->
+        <div>
+            <label for="confirmPassword" class="block text-sm font-medium text-gray-700">Xác nhận mật khẩu</label>
+            <input type="password" id="confirmPassword" name="confirmPassword" required
+                   class="mt-1 w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
+        </div>
+
+        <!-- Nút đăng ký -->
+        <button type="submit"
+                class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition duration-200">
+            Đăng ký
+        </button>
+    </form>
+
+    <!-- Chuyển sang trang đăng nhập -->
+    <p class="mt-6 text-center text-sm text-gray-600">
+        Đã có tài khoản?
+        <a th:href="@{/login}" class="text-blue-500 hover:underline">Đăng nhập</a>
+    </p>
+</div>
+
+</body>
+</html>

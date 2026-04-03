@@ -1,0 +1,28 @@
+<!-- fragments/taskbar.html -->
+<div th:fragment="taskbar">
+    <aside class="w-64 h-screen bg-gray-800 text-white fixed top-0 left-0">
+        <div class="p-4 text-2xl font-bold text-center border-b border-gray-700">
+            Quản trị hệ thống
+        </div>
+        <nav class="mt-4 flex flex-col space-y-2 px-4 text-sm">
+            <a href="/admin/home" class="py-2 px-3 rounded hover:bg-gray-700 transition-colors">
+                🏠 Trang chủ
+            </a>
+            <a href="/admin/users" class="py-2 px-3 rounded hover:bg-gray-700 transition-colors">
+                👤 Người dùng
+            </a>
+            <a href="/admin/meal-categories" class="py-2 px-3 rounded hover:bg-gray-700 transition-colors">
+                🛡️ Danh mục món ăn
+            </a>
+            <a href="/admin/foods" class="py-2 px-3 rounded hover:bg-gray-700 transition-colors">
+                🍎 Thực phẩm
+            </a>
+            <a href="/admin/workouts" class="py-2 px-3 rounded hover:bg-gray-700 transition-colors">
+                🏋️ Bài tập
+            </a>
+            <a href="/logout" class="py-2 px-3 rounded hover:bg-red-600 bg-red-500 mt-6 transition-colors">
+                🚪 Đăng xuất
+            </a>
+        </nav>
+    </aside>
+</div>

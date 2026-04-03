@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Form Workout</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="flex bg-gray-100 min-h-screen">
+<!-- Thanh bên trái (Taskbar) -->
+<div th:replace="~{fragments/admin/taskbar :: taskbar}"></div>
+
+<div class="flex-1 flex justify-center items-start p-10">
+    <div class="w-full max-w-lg bg-white shadow-lg rounded-lg p-6">
+        <h1 class="text-2xl font-bold mb-6 text-gray-700">Tạo mới Bài tập</h1>
+
+        <form action="/admin/workouts/addWorkout" method="post" th:object="${workout}" class="space-y-4">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+            <input type="hidden" th:field="*{id}">
+
+            <!-- Tên bài tập -->
+            <div>
+                <label for="name" class="block mb-1 font-medium text-gray-600">Tên bài tập</label>
+                <input type="text" id="name" th:field="*{name}"
+                       class="w-full border border-gray-300 rounded-lg p-2 focus:ring-2 focus:ring-blue-400" required>
+            </div>
+
+            <!-- Calories burn per min -->
+            <div>
+                <label for="caloriesBurnPerMin" class="block mb-1 font-medium text-gray-600">Calo đốt / phút</label>
+                <input type="number" id="caloriesBurnPerMin" th:field="*{caloriesBurnPerMin}"
+                       class="w-full border border-gray-300 rounded-lg p-2 focus:ring-2 focus:ring-blue-400" required>
+            </div>
+
+            <!-- Submit -->
+            <div class="flex justify-end">
+                <button type="submit"
+                        class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600">
+                    Lưu
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Footer -->
+<div th:replace="~{fragments/user/footer :: footer}"></div>
+</body>
+</html>

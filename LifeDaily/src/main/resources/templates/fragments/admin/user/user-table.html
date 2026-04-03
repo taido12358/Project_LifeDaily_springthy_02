@@ -1,0 +1,36 @@
+<div class="max-h-[60vh] overflow-y-auto">
+    <table class="min-w-full bg-white border border-gray-300 shadow-md text-sm">
+        <thead class="bg-gray-200">
+        <tr>
+            <th class="py-2 px-4 border">#</th>
+            <th class="py-2 px-4 border">Tên đăng nhập</th>
+            <th class="py-2 px-4 border">Email</th>
+            <th class="py-2 px-4 border">Vai trò</th>
+            <th class="py-2 px-4 border">Ngày tạo</th>
+            <th class="py-2 px-4 border text-center">Hành động</th> <!-- Cột mới -->
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="user, iterStat : ${users}" class="hover:bg-gray-100">
+            <td class="py-2 px-4 border" th:text="${iterStat.count}">1</td>
+            <td class="py-2 px-4 border" th:text="${user.username}">Tên</td>
+            <td class="py-2 px-4 border" th:text="${user.email}">Email</td>
+            <td class="py-2 px-4 border" th:text="${user.role.roleName}">Vai trò</td>
+            <td class="py-2 px-4 border" th:text="${#dates.format(user.createdAt, 'dd/MM/yyyy HH:mm')}">Ngày tạo</td>
+            <td class="py-2 px-4 border text-center">
+                <!-- Nút chỉnh sửa -->
+                <a th:href="@{/admin/users/edit/{id}(id=${user.id})}"
+                   class="bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-1 rounded text-xs">
+                    Sửa
+                </a>
+                <!-- Nút xóa -->
+                <a th:href="@{/admin/users/delete/{id}(id=${user.id})}"
+                   class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-xs"
+                   onclick="return confirm('Bạn có chắc chắn muốn xóa user này?');">
+                    Xóa
+                </a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>

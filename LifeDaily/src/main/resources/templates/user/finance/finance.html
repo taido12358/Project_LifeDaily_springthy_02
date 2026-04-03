@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quản Lý Tài Chính Cá Nhân</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            500: '#667eea',
+                            600: '#5a67d8',
+                            700: '#4c63d2'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        .show {
+            transform: translateY(0) !important;
+            opacity: 1 !important;
+            pointer-events: auto !important;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans">
+
+<!-- Navigation -->
+<div th:replace="~{fragments/user/NavigationMain :: nav}"></div>
+
+<div class="max-w-7xl mx-auto p-4 sm:p-6">
+    <!-- Header -->
+    <div class="bg-gradient-to-br from-primary-500 to-purple-600 text-white p-6 sm:p-8 text-center mb-8 rounded-xl shadow-lg">
+        <h1 class="text-3xl sm:text-4xl font-bold mb-2">💰 Quản Lý Tài Chính Cá Nhân</h1>
+        <p class="text-sm sm:text-lg opacity-90">Theo dõi chi tiêu và đạt được mục tiêu tài chính của bạn</p>
+    </div>
+
+    <!-- Navigation -->
+    <div th:replace="~{fragments/user/Navigation :: div}"></div>
+
+    <!-- Dashboard Tab -->
+    <div id="dashboard" class="tab-content bg-white p-6 rounded-xl shadow-lg">
+        <!-- Stats Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8">
+            <!-- Tổng Số Dư -->
+            <form action="/user/finance/wallet" method="get">
+                <button type="submit"
+                        class="bg-gradient-to-br from-primary-500 to-purple-600 text-white
+                p-4 sm:p-6 rounded-xl text-center shadow-md hover:shadow-lg
+                hover:scale-105 transition-transform duration-300 w-full">
+                    <div class="text-lg sm:text-3xl font-bold mb-1 sm:mb-2" th:text="|${Balance}đ|" id="totalBalance">0₫</div>
+                    <div class="text-xs sm:text-sm opacity-90">Tổng Số Dư</div>
+                </button>
+            </form>
+
+            <!-- Chi Tiêu Tháng Này -->
+            <form action="/user/finance/expens" method="get">
+                <button type="submit"
+                        class="bg-gradient-to-br from-primary-500 to-purple-600 text-white
+                p-4 sm:p-6 rounded-xl text-center shadow-md hover:shadow-lg
+                hover:scale-105 transition-transform duration-300 w-full">
+                    <div class="text-lg sm:text-3xl font-bold mb-1 sm:mb-2" th:text="|${totalSpending}đ|" id="monthlyExpenses">0₫</div>
+                    <div class="text-xs sm:text-sm opacity-90">Chi Tiêu Tháng Này</div>
+                </button>
+            </form>
+
+            <!-- Mục Tiêu -->
+            <form action="/user/finance/goal" method="get">
+                <button type="submit"
+                        class="bg-gradient-to-br from-primary-500 to-purple-600 text-white
+                p-4 sm:p-6 rounded-xl text-center shadow-md hover:shadow-lg
+                hover:scale-105 transition-transform duration-300 w-full">
+                    <div class="text-lg sm:text-3xl font-bold mb-1 sm:mb-2" th:text="${NumOfGoals}" id="totalGoals">0</div>
+                    <div class="text-xs sm:text-sm opacity-90">Mục Tiêu Đang Theo Dõi</div>
+                </button>
+            </form>
+
+            <!-- Số Ví -->
+            <form action="/user/finance/wallet" method="get">
+                <button type="submit"
+                        class="bg-gradient-to-br from-primary-500 to-purple-600 text-white
+                p-4 sm:p-6 rounded-xl text-center shadow-md hover:shadow-lg
+                hover:scale-105 transition-transform duration-300 w-full">
+                    <div class="text-lg sm:text-3xl font-bold mb-1 sm:mb-2" th:text="${NumOfWallets}" id="totalWallets">0</div>
+                    <div class="text-xs sm:text-sm opacity-90">Số Ví</div>
+                </button>
+            </form>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+            <!-- Chi Tiêu Gần Đây -->
+            <div class="bg-gray-50 p-4 sm:p-6 rounded-xl">
+                <h3 class="text-base sm:text-xl font-semibold text-primary-600 mb-3 sm:mb-4">📈 Chi Tiêu Gần Đây</h3>
+                <div id="recentExpenses">
+                    <p th:if="${ExpensTop5 == null}" class="text-gray-500">Chưa có mục tiêu nào</p>
+                    <div class="mb-3 p-3 bg-white rounded-lg" th:each="expense : ${ExpensTop5}">
+                        <div th:text="${expense.description}" class="font-semibold">${expense.description || 'Không có mô tả'}</div>
+                        <div th:text="|- ${expense.amount}đ|" class="text-red-500 font-bold">-${formatCurrency(expense.amount)}</div>
+                        <div th:text="${expense.category.name}" class="text-sm text-gray-500">${category ? category.name : 'Đã xóa'} • ${formatDate(expense.date)}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tiến Độ Mục Tiêu -->
+            <div class="bg-gray-50 p-4 sm:p-6 rounded-xl">
+                <h3 class="text-base sm:text-xl font-semibold text-primary-600 mb-3 sm:mb-4">🎯 Tiến Độ Mục Tiêu</h3>
+                <div id="goalProgress">
+                    <p th:if="${GoalTop5 == null}" class="text-gray-500">Chưa có mục tiêu nào</p>
+                    <div th:each="goal : ${GoalTop5}" class="mb-4 p-3 bg-white rounded-lg">
+                        <div th:text="${goal.name}" class="font-semibold mb-2">${goal.name}</div>
+                        <div class="bg-gray-200 h-2 rounded-full mb-2 overflow-hidden">
+                            <div class="bg-green-500 h-full transition-all duration-300" th:style="|width: ${goal.getProgress()}%|"></div>
+                        </div>
+                        <div th:text="|${goal.getProgress()}%|" class="text-sm text-gray-600">${formatCurrency(goal.current)} / ${formatCurrency(goal.target)} (${progress.toFixed(1)}%)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<div th:replace="~{fragments/user/footer :: footer}"></div>
+</body>
+</html>

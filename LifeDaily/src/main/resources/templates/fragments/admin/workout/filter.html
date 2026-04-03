@@ -1,0 +1,41 @@
+<div class="max-w-2xl mb-4 mx-auto p-4 bg-white rounded-lg shadow">
+  <form action="/admin/workouts/filter" method="GET" class="flex items-center gap-2 text-sm">
+    <!-- Tìm theo tên món -->
+    <input
+            type="text"
+            name="FindByName"
+            placeholder="Tìm kiếm theo tên món..."
+            th:value="${FindByName}"
+            class="flex-1 rounded-md border-gray-300 p-2 focus:border-indigo-500 focus:ring-indigo-500"
+    />
+
+    <span class="px-2 text-gray-600 font-medium">Calories between</span>
+
+    <!-- Calo từ -->
+    <input
+            type="number"
+            name="caloriesMin"
+            placeholder="Calo"
+            th:value="${caloriesMin}"
+            class="w-24 rounded-md border-gray-300 p-2 focus:border-indigo-500 focus:ring-indigo-500"
+    />
+
+    <span class="px-2 text-gray-600 font-medium">And</span>
+
+    <!-- Calo đến -->
+    <input
+            type="number"
+            name="caloriesMax"
+            placeholder="Calo"
+            th:value="${caloriesMax}"
+            class="w-24 rounded-md border-gray-300 p-2 focus:border-indigo-500 focus:ring-indigo-500"
+    />
+
+    <!-- Nút tìm -->
+    <button
+            type="submit"
+            class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+      Tìm
+    </button>
+  </form>
+</div>

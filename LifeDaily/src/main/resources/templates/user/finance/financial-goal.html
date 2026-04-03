@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Tài Chính Cá Nhân</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            500: '#667eea',
+                            600: '#5a67d8',
+                            700: '#4c63d2'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans">
+
+<!-- Navigation -->
+<div th:replace="~{fragments/user/NavigationMain :: nav}"></div>
+
+<div class="max-w-7xl mx-auto p-5">
+    <!-- Header -->
+    <div class="bg-gradient-to-br from-primary-500 to-purple-600 text-white p-8 text-center mb-8 rounded-xl shadow-lg">
+        <h1 class="text-4xl font-bold mb-3">💰 Quản Lý Tài Chính Cá Nhân</h1>
+        <p class="text-lg opacity-90">Theo dõi chi tiêu và đạt được mục tiêu tài chính của bạn</p>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div th:replace="~{fragments/user/Navigation :: div}"></div>
+
+    <!-- Goals Tab -->
+    <div id="goals" class="tab-content">
+        <div class="bg-white p-8 rounded-xl shadow-lg">
+            <h3 class="text-xl font-semibold text-primary-600 mb-6">🎯 Danh Sách Mục Tiêu</h3>
+            <div id="goalsList" class="flex flex-wrap grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div th:each="goal : ${Goals}" class="bg-white shadow-md p-6 rounded-2xl border-l-4 border-primary-500 hover:shadow-lg transition-shadow duration-300">
+                    <!-- Tên mục tiêu -->
+                    <h4 th:text="${goal.getName()}"
+                        class="text-xl font-bold text-gray-800 mb-3">${goal.name}</h4>
+
+                    <!-- Số liệu -->
+                    <p th:text="|${goal.getTargetAmount()}đ|"
+                       class="text-gray-700 mb-2">
+                        <strong class="font-semibold">🎯 Mục tiêu:</strong> ${formatCurrency(goal.target)}
+                    </p>
+                    <p th:text="|${goal.getCurrentAmount()}đ|"
+                       class="text-gray-700 mb-2">
+                        <strong class="font-semibold">💰 Hiện tại:</strong> ${formatCurrency(goal.current)}
+                    </p>
+                    <p th:text="${goal.getTargetDate()}"
+                       class="text-gray-700 mb-4">
+                        <strong class="font-semibold">📅 Ngày kết thúc:</strong> ${formatDate(goal.date)}
+                    </p>
+
+                    <!-- Thanh tiến độ -->
+                    <div class="bg-gray-200 h-3 rounded-full mb-3 overflow-hidden">
+                        <div class="bg-green-500 h-full transition-all duration-500 ease-out"
+                             th:style="|width: ${goal.getProgress()}%|"></div>
+                    </div>
+                    <p class="text-sm font-semibold text-gray-800 mb-4">
+                        <strong>📈 Tiến độ:</strong> <i th:text="|${goal.getProgress()}%|"></i>
+                    </p>
+
+                    <!-- Các nút hành động -->
+                    <div class="flex flex-wrap gap-2">
+                        <button class="bg-green-500 text-white px-4 py-2 rounded-lg font-medium hover:bg-green-600 transition-colors"
+                                th:onclick="|toggleInputForm('deposit', ${goal.getId()})|">
+                            Thêm Tiền
+                        </button>
+                        <button class="bg-primary-500 text-white px-4 py-2 rounded-lg font-medium hover:bg-primary-600 transition-colors"
+                                th:onclick="|toggleInputForm('edit', ${goal.getId()})|">
+                            Sửa
+                        </button>
+                        <form action="/user/finance/goal/delete" method="post" class="inline">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                            <input type="hidden" name="goalId" th:value="${goal.getId()}"/>
+                            <button type="submit"
+                                    onclick="return confirm('Bạn có chắc chắn muốn xóa mục tiêu này?');"
+                                    class="bg-red-500 text-white px-4 py-2 rounded-lg font-medium hover:bg-red-600 transition-colors">
+                                Xóa
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Form ẩn cho Nạp Tiền -->
+                    <div th:id="|Amount${goal.getId()}|" class="hidden mt-3">
+                        <form action="/user/finance/goal/plus/amount" method="post" class="flex gap-2">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                            <input type="hidden" name="goalId" th:value="${goal.getId()}"/>
+                            <input type="number" name="amount" step="0.01" placeholder="Nhập số tiền"
+                                   class="flex-1 px-3 py-2 border rounded"/>
+                            <button type="submit" class="bg-green-500 text-white px-3 py-2 rounded">OK</button>
+                        </form>
+                    </div>
+
+                    <!-- Form ẩn cho Sửa -->
+                    <div th:id="|editForm${goal.getId()}|" class="hidden mt-3">
+                        <form action="/user/finance/goal/edit" method="post" class="flex gap-2">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                            <input type="hidden" name="goalId" th:value="${goal.getId()}"/>
+                            <input type="text" name="name" th:value="${goal.getName()}" placeholder="Tên mục tiêu"
+                                   class="flex-1 px-3 py-2 border rounded"/>
+                            <button type="submit" class="bg-blue-500 text-white px-3 py-2 rounded">Lưu</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white p-8 rounded-xl shadow-lg mb-6">
+            <h3 class="text-xl font-semibold text-primary-600 mb-6">➕ Thêm Mục Tiêu Tài Chính</h3>
+            <form action="/user/finance/goal/add" method="post" th:object="${newGoal}" id="goalForm" class="space-y-6">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                <div>
+                    <label for="goalName" class="block text-sm font-semibold text-gray-600 mb-2">Tên Mục Tiêu:</label>
+                    <input type="text" id="goalName" th:field="*{name}" placeholder="Mua xe, Trả nợ, Du lịch..." required
+                           class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg text-base focus:outline-none focus:border-primary-500 transition-colors">
+                </div>
+                <div>
+                    <label for="goalTarget" class="block text-sm font-semibold text-gray-600 mb-2">Số Tiền Mục Tiêu:</label>
+                    <input type="number" id="goalTarget" th:field="*{targetAmount}" placeholder="0" step="0.01" required
+                           class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg text-base focus:outline-none focus:border-primary-500 transition-colors">
+                </div>
+                <div>
+                    <label for="goalCurrent" class="block text-sm font-semibold text-gray-600 mb-2">Số Tiền Hiện Tại:</label>
+                    <input type="number" id="goalCurrent" th:field="*{currentAmount}" placeholder="0" step="0.01" value="0"
+                           class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg text-base focus:outline-none focus:border-primary-500 transition-colors">
+                </div>
+                <div>
+                    <label for="goalDate" class="block text-sm font-semibold text-gray-600 mb-2">Ngày Kết Thúc:</label>
+                    <input type="date" id="goalDate" th:field="*{targetDate}" required
+                           class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg text-base focus:outline-none focus:border-primary-500 transition-colors">
+                </div>
+                <button type="submit" class="bg-primary-500 text-white px-6 py-3 rounded-lg font-medium hover:bg-primary-600 transform hover:-translate-y-1 transition-all duration-300">Thêm Mục Tiêu</button>
+            </form>
+        </div>
+
+    </div>
+</div>
+
+<!-- Footer -->
+<div th:replace="~{fragments/user/footer :: footer}"></div>
+
+<script th:inline="javascript">
+    function toggleInputForm(type, Id) {
+        const depositForm = document.getElementById(`Amount${Id}`);
+        const editForm = document.getElementById(`editForm${Id}`);
+
+        // Ẩn cả hai trước
+        if (depositForm) depositForm.classList.add('hidden');
+        if (editForm) editForm.classList.add('hidden');
+
+        // Hiện form tương ứng
+        if (type === 'deposit' && depositForm) depositForm.classList.toggle('hidden');
+        if (type === 'edit' && editForm) editForm.classList.toggle('hidden');
+    }
+</script>
+
+</body>
+</html>
